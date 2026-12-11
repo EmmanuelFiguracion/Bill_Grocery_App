@@ -336,6 +336,18 @@ class App extends Component {
     }
   }
 
+  async resetPassword() {
+    const email = (this.state.email || '').trim();
+    if (!email) return this.setState({ err: 'Type your email above first, then tap "Forgot password?".', msg: '' });
+    this.setState({ busy: true, err: '', msg: '' });
+    try {
+      await fb.sendPasswordResetEmail(auth, email);
+      this.setState({ busy: false, msg: 'If ' + email + ' has an account, a password reset link is on its way. Check your inbox (and Spam), set a new password, then sign in here.' });
+    } catch (e) {
+      this.setState({ busy: false, err: niceError(e) });
+    }
+  }
+
   async createHousehold() {
     this.setState({ busy: true, err: '' });
     try {
@@ -412,6 +424,7 @@ class App extends Component {
           h('label', { style: S.label }, 'Password', h('input', { type: 'password', autocomplete: up ? 'new-password' : 'current-password', minlength: 6, style: S.input, value: st.pass, onInput: (e) => this.setState({ pass: e.target.value }) })),
           err, msg,
           h('button', { type: 'submit', style: S.btn, disabled: st.busy }, st.busy ? 'Please wait…' : (up ? 'Create account' : 'Sign in'))),
+        up ? null : h('button', { type: 'button', disabled: st.busy, onClick: () => this.resetPassword(), style: 'align-self: flex-end; height: 40px; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif; cursor: pointer; padding: 0' }, 'Forgot password?'),
         h('button', { style: S.btn2, onClick: () => this.setState({ mode: up ? 'in' : 'up', err: '', msg: '' }) }, up ? 'I already have an account' : 'Create a new account'));
     }
 
