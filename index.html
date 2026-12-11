@@ -255,16 +255,15 @@ x-frag{display:contents}
 </div>
 </div>
 </sc-if>
-<div style="margin: 10px 16px 12px; background: #111827; color: #fff; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<div><div style="font-size: 16px; font-weight: 700">{{pickedLabel}}</div><div style="font-size: 12px; color: #cbd5e1">Est. {{estTotal}}</div></div>
-<button onClick="{{openList}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #fff; color: #111827; font: 700 14px Inter, sans-serif">{{showListLabel}}</button>
-</div>
-<div style="height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden"><div style="width: {{budgetPct}}; height: 6px; background: {{budgetColor}}; border-radius: 3px"></div></div>
+<div style="margin: 6px 12px 8px; background: #111827; color: #fff; border-radius: 14px; padding: 7px 8px 8px 12px; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 12px; color: #cbd5e1">Budget {{budgetLabel}}{{spentNote}}</span>
-<span style="padding: 4px 10px; border-radius: 10px; background: {{budgetBg}}; color: {{budgetColor}}; font-size: 12px; font-weight: 700; white-space: nowrap">{{budgetStatus}}</span>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<div style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pickedLabel}} · Est. {{estTotal}}</div>
+<div style="font-size: 11px; font-weight: 700; color: {{budgetColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{budgetStatus}} <span style="font-weight: 400; color: #cbd5e1">· budget {{budgetLabel}}</span></div>
 </div>
+<button onClick="{{openList}}" style="height: 36px; padding: 0 14px; flex-shrink: 0; border-radius: 10px; border: 0; background: #fff; color: #111827; font: 700 13px Inter, sans-serif">{{showListLabel}}</button>
+</div>
+<div style="height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden"><div style="width: {{budgetPct}}; height: 4px; background: {{budgetColor}}; border-radius: 2px"></div></div>
 </div>
 </sc-if>
 
