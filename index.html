@@ -42,21 +42,22 @@ x-frag{display:contents}
 
 <!-- BILLS -->
 <sc-if value="{{onBills}}" hint-placeholder-val="{{ true }}">
-<div style="background: #1e3a8a; color: #fff; padding: 30px 22px 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #1e3a8a; color: #fff; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #fff">Monthly Bill</h1>
 <div style="display: flex; align-items: center; justify-content: space-between">
-<button aria-label="Previous month" onClick="{{prevMonth}}" style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 18px Inter, sans-serif">‹</button>
+<button aria-label="Previous month" onClick="{{prevMonth}}" style="width: 32px; height: 32px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 18px Inter, sans-serif">‹</button>
 <span style="font-size: 14px; font-weight: 600; color: #e0e7ff">{{monthLabel}} · Bills</span>
-<button aria-label="Next month" onClick="{{nextMonth}}" style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 18px Inter, sans-serif">›</button>
+<button aria-label="Next month" onClick="{{nextMonth}}" style="width: 32px; height: 32px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 18px Inter, sans-serif">›</button>
 </div>
 <sc-if value="{{freshMonth}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; color: #c7d2fe">New month: every bill starts as unpaid. Mark each one after you pay it.</span>
 </sc-if>
-<div style="font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700">{{leftLabel}} <span style="font-size: 15px; font-weight: 600; color: #c7d2fe">still to pay</span></div>
-<div style="height: 6px; background: rgba(255,255,255,.18); border-radius: 3px"><div style="width: {{paidPct}}; height: 6px; background: #86efac; border-radius: 3px"></div></div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">{{leftLabel}} <span style="font-size: 11px; font-weight: 600; color: #c7d2fe">still to pay</span></div>
+<div style="height: 4px; background: rgba(255,255,255,.18); border-radius: 2px"><div style="width: {{paidPct}}; height: 4px; background: #86efac; border-radius: 3px"></div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{stats}}" as="st" hint-placeholder-count="3">
-<button aria-pressed="{{st.on}}" onClick="{{st.pick}}" style="text-align: left; border-radius: 12px; padding: 10px; border: {{st.border}}; background: {{st.bg}}; color: {{st.fg}}; font-family: Inter, sans-serif; min-height: 60px">
-<div style="font-size: 18px; font-weight: 700">{{st.count}}</div><div style="font-size: 12px; color: {{st.sub}}">{{st.label}}</div>
+<button aria-pressed="{{st.on}}" onClick="{{st.pick}}" style="text-align: left; border-radius: 9px; padding: 4px 8px; border: {{st.border}}; background: {{st.bg}}; color: {{st.fg}}; font-family: Inter, sans-serif; display: flex; align-items: baseline; gap: 5px; min-height: 30px">
+<span style="font-size: 13px; font-weight: 700">{{st.count}}</span><span style="font-size: 10px; color: {{st.sub}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{st.label}}</span>
 </button>
 </sc-for>
 </div>
@@ -85,7 +86,7 @@ x-frag{display:contents}
 
 <span style="font-size: 12px; color: #4b5563">{{b.due}}</span>
 <sc-if value="{{b.notBudget}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{b.toggle}}" style="margin-top: 2px; height: 44px; border-radius: 10px; border: {{b.btnBorder}}; background: {{b.btnBg}}; color: {{b.btnColor}}; font: 600 13px Inter, sans-serif">{{b.btn}}</button>
+<button onClick="{{b.toggle}}" style="margin-top: 2px; height: 30px; border-radius: 8px; border: {{b.btnBorder}}; background: {{b.btnBg}}; color: {{b.btnColor}}; font: 600 11px Inter, sans-serif">{{b.btn}}</button>
 </sc-if>
 <sc-if value="{{b.isBudget}}" hint-placeholder-val="{{ false }}">
 <div style="margin-top: 2px; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 5px">
