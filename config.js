@@ -1,13 +1,12 @@
-// Paste your Firebase web app settings here
-// (Firebase console → Project settings → Your apps → SDK setup and configuration → Config).
+// Firebase web app settings for the BillGroceryApp project.
 // These values are meant to be public; the rules in firestore.rules decide who can read what.
 window.APP_CONFIG = {
   firebase: {
-    apiKey: 'YOUR-API-KEY',
-    authDomain: 'YOUR-PROJECT.firebaseapp.com',
-    projectId: 'YOUR-PROJECT',
-    storageBucket: 'YOUR-PROJECT.firebasestorage.app',
-    messagingSenderId: '000000000000',
-    appId: '1:000000000000:web:0000000000000000'
+    apiKey: 'AIzaSyBtZ_5VDQOE4ymo40grE7udnKZ2hYkVt6U',
+    authDomain: 'billgroceryapp.firebaseapp.com',
+    projectId: 'billgroceryapp',
+    storageBucket: 'billgroceryapp.firebasestorage.app',
+    messagingSenderId: '50491125884',
+    appId: '1:50491125884:web:a6f5619feeeea3c4bb19f9'
   }
 };
