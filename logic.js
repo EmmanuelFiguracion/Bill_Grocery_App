@@ -324,11 +324,18 @@ class Component extends DCLogic {
         addKid: () => set({ tab: 'famForm', editFamId: null, famForm: { ...blankFam, of: p.id }, famError: null }) }; };
       const famRel = s.famRel || 'All';
       const RELS = ['Me', 'Wife', 'Husband', 'Son', 'Daughter', 'Father', 'Mother', 'Brother', 'Sister', 'In-law', 'Relative', 'Friend'];
-      const relGroups = ['All', ...RELS.filter((r) => fam.some((p) => p.relation === r))];
-      const famChips = relGroups.map((name) => ({ name, on: name === famRel, ...chipStyle(name === famRel), pick: () => set({ famRel: name }) }));
+      // filters: All, then one per main person ("Me" for yourself); each shows that person and everyone related to them
+      const tops = famCards.filter((p) => !p.of || !fam.some((x) => x.id === p.of)).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me'));
+      const famChips = [{ id: 'All', name: 'All' }, ...tops.map((p) => ({ id: p.id, name: p.relation === 'Me' ? 'Me' : p.name }))]
+        .map((c) => ({ ...c, on: c.id === famRel, ...chipStyle(c.id === famRel), pick: () => set({ famRel: c.id }) }));
       const famList = famRel === 'All'
         ? famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids)
-        : famCards.filter((p) => p.relation === famRel).sort((a, b) => a.days - b.days).map((p) => ({ ...p, kids: [], hasKids: false, kidsTitle: '', addKid: () => {} }));
+        : (() => {
+            const top = famCards.find((p) => p.id === famRel);
+            if (!top) return famCards.filter(isTop).map(withKids);
+            const flat = (p) => ({ ...p, kids: [], hasKids: false, kidsTitle: '', addKid: () => {} });
+            return [flat(top), ...kidsOf(top.id).map(flat)];
+          })();
       const upcoming = famCards.filter((p) => p.hasBday && p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 3);
       const alerts = famCards.filter((p) => p.notify && p.hasBday && p.days <= (LEAD[p.lead || 'day'] || 0))
         .sort((a, b) => a.days - b.days)
