@@ -257,12 +257,25 @@ x-frag{display:contents}
 <p style="margin: 12px 4px; font-size: 14px; color: #4b5563">No one here yet. Tap + Add to add family members and their birthdays.</p>
 </sc-if>
 <sc-for list="{{famList}}" as="p" hint-placeholder-count="4">
-<button onClick="{{p.open}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-family: Inter, sans-serif; color: #111827">
-<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{p.name}}</span><span style="font-size: 12px; font-weight: 700; color: #9d174d">{{p.relation}}</span></span>
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; overflow: hidden">
+<button onClick="{{p.open}}" style="width: 100%; text-align: left; background: #fff; border: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-family: Inter, sans-serif; color: #111827">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{p.name}}</span><span style="font-size: 12px; font-weight: 700; color: #9d174d">{{p.relLabel}}</span></span>
 <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="color: #374151">{{p.bdayLabel}}</span><span style="color: {{p.whenColor}}; font-weight: 700">{{p.whenLabel}}</span></span>
 <span style="font-size: 12px; color: #4b5563">{{p.contact}}</span>
 <span style="font-size: 11px; font-weight: 600; color: {{p.bellColor}}">{{p.bell}}</span>
 </button>
+<sc-if value="{{p.hasKids}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fdf2f8; border-top: 1px solid #fbcfe8; padding: 6px 10px 8px 14px; display: flex; flex-direction: column">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #9d174d; padding: 4px 0">{{p.kidsTitle}}</span>
+<sc-for list="{{p.kids}}" as="k" hint-placeholder-count="2">
+<button onClick="{{k.open}}" style="text-align: left; border: 0; border-top: 1px solid #fce7f3; background: none; padding: 8px 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: Inter, sans-serif; color: #111827; min-height: 44px">
+<span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{k.name}} <span style="font-weight: 600; font-size: 12px; color: #9d174d">· {{k.relation}}</span></span><span style="font-size: 12px; color: #4b5563">{{k.bdayLabel}}</span></span>
+<span style="font-size: 12px; font-weight: 700; color: {{k.whenColor}}; white-space: nowrap">{{k.whenLabel}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
 </sc-for>
 </div>
 </sc-if>
@@ -275,9 +288,9 @@ x-frag{display:contents}
 </div>
 <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 13px; font-weight: 700; color: #9d174d">{{fp.relation}}</span>
+<span style="font-size: 13px; font-weight: 700; color: #9d174d">{{fp.relLabel}}</span>
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{fp.name}}</h2>
-<span style="font-size: 14px; color: {{fp.whenColor}}; font-weight: 600">{{fp.bdayLabel}} · {{fp.whenLabel}}</span>
+<span style="font-size: 14px; color: {{fp.whenColor}}; font-weight: 600">{{fp.headLine}}</span>
 </div>
 <div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 4px 14px">
 <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Birthday</span><span style="font-weight: 600; text-align: right">{{fpBirthday}}</span></div>
@@ -301,6 +314,22 @@ x-frag{display:contents}
 <sc-if value="{{fpHasNotes}}" hint-placeholder-val="{{ false }}">
 <div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.5; white-space: pre-line">{{fp.notes}}</div>
 </sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h3 style="margin: 0 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #4b5563">{{fpKidsTitle}}</h3>
+<button onClick="{{addToFp}}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #cfd5e2; background: #fff; color: #1e3a8a; font: 600 13px Inter, sans-serif">+ Add to {{fp.name}}</button>
+</div>
+<sc-if value="{{fpHasKids}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 0 14px">
+<sc-for list="{{fpKids}}" as="k" hint-placeholder-count="2">
+<button onClick="{{k.open}}" style="width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f3f7; background: none; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: Inter, sans-serif; color: #111827; min-height: 44px">
+<span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">{{k.name}} <span style="font-weight: 600; font-size: 12px; color: #9d174d">· {{k.relation}}</span></span><span style="font-size: 12px; color: #4b5563">{{k.bdayLabel}} · {{k.contact}}</span></span>
+<span style="font-size: 12px; font-weight: 700; color: {{k.whenColor}}; white-space: nowrap">{{k.whenLabel}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
 </div>
 </sc-if>
 
@@ -315,6 +344,14 @@ x-frag{display:contents}
 <input type="text" value="{{famForm.name}}" onInput="{{setFamName}}" onChange="{{setFamName}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Relation
 <select value="{{famForm.relation}}" onChange="{{setFamRel}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"><option value="Me">Me</option><option value="Wife">Wife</option><option value="Husband">Husband</option><option value="Son">Son</option><option value="Daughter">Daughter</option><option value="Father">Father</option><option value="Mother">Mother</option><option value="Brother">Brother</option><option value="Sister">Sister</option><option value="In-law">In-law</option><option value="Relative">Relative</option><option value="Friend">Friend</option></select></label>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Relative of
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{ofOpts}}" as="o" hint-placeholder-count="3">
+<button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height: 34px; padding: 0 12px; border-radius: 17px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 500 12px Inter, sans-serif">{{o.name}}</button>
+</sc-for>
+</div>
+<span style="font-size: 11px; font-weight: 400; color: #4b5563">For example: Relation "Brother" + Relative of "Emmanuel" puts this person inside Emmanuel's card.</span>
+</div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Birthday
 <input type="date" value="{{famForm.birthday}}" onInput="{{setFamBday}}" onChange="{{setFamBday}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Cellphone

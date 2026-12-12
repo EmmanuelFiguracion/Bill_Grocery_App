@@ -314,24 +314,37 @@ class Component extends DCLogic {
           hasPlace: !!p.place,
           bell: p.notify ? 'Reminder: ' + LEAD_LABEL[p.lead || 'day'] : 'Reminder off',
           bellColor: p.notify ? '#1e3a8a' : '#8a94a6',
+          headLine: nb ? (MONTHS[nb.date.getMonth()] + ' ' + nb.date.getDate() + ' · ' + (nb.days === 0 ? 'Birthday today!' : whenText(nb.days))) : 'Birthday not set',
+          relLabel: (p.of && fam.some((x) => x.id === p.of)) ? p.relation + ' of ' + fam.find((x) => x.id === p.of).name : p.relation,
           open: () => set({ tab: 'famView', famId: p.id }) };
       });
+      const isTop = (p) => !p.of || !fam.some((x) => x.id === p.of);
+      const kidsOf = (id) => famCards.filter((k) => k.of === id).sort((a, b) => a.days - b.days);
+      const withKids = (p) => { const kids = kidsOf(p.id); return { ...p, kids, hasKids: kids.length > 0, kidsTitle: 'Family of ' + p.name + ' (' + kids.length + ')',
+        addKid: () => set({ tab: 'famForm', editFamId: null, famForm: { ...blankFam, of: p.id }, famError: null }) }; };
       const famRel = s.famRel || 'All';
       const RELS = ['Me', 'Wife', 'Husband', 'Son', 'Daughter', 'Father', 'Mother', 'Brother', 'Sister', 'In-law', 'Relative', 'Friend'];
       const relGroups = ['All', ...RELS.filter((r) => fam.some((p) => p.relation === r))];
       const famChips = relGroups.map((name) => ({ name, on: name === famRel, ...chipStyle(name === famRel), pick: () => set({ famRel: name }) }));
-      const famList = famCards.filter((p) => famRel === 'All' || p.relation === famRel).sort((a, b) => a.days - b.days);
+      const famList = famRel === 'All'
+        ? famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids)
+        : famCards.filter((p) => p.relation === famRel).sort((a, b) => a.days - b.days).map((p) => ({ ...p, kids: [], hasKids: false, kidsTitle: '', addKid: () => {} }));
       const upcoming = famCards.filter((p) => p.hasBday && p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 3);
       const alerts = famCards.filter((p) => p.notify && p.hasBday && p.days <= (LEAD[p.lead || 'day'] || 0))
         .sort((a, b) => a.days - b.days)
         .map((p) => ({ text: p.name + "'s birthday is " + whenText(p.days) + (p.birthday.slice(0, 4) !== '1900' ? ' (turns ' + nextBday(p.birthday).turns + ')' : ''), open: p.open }));
       const fp = fam.find((p) => p.id === s.famId) || null;
       const fpCard = fp ? famCards.find((p) => p.id === fp.id) : null;
-      const blankFam = { name: '', relation: 'Brother', birthday: '', phone: '', email: '', place: '', notify: true, lead: '1d', notes: '' };
+      const meP = fam.find((p) => p.relation === 'Me');
+      const blankFam = { name: '', relation: 'Brother', of: meP ? meP.id : '', birthday: '', phone: '', email: '', place: '', notify: true, lead: '1d', notes: '' };
       const ff = s.famForm || blankFam;
       const setF2 = (k) => (e) => set({ famForm: { ...ff, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }, famError: null });
       const leadOpts = Object.keys(LEAD).map((k) => ({ name: LEAD_LABEL[k], on: (ff.lead || 'day') === k, ...chipStyle((ff.lead || 'day') === k), pick: () => set({ famForm: { ...ff, lead: k } }) }));
       const telOf = (p) => (p || '').replace(/[^0-9+]/g, '');
+      // who this person is related to (anyone except themselves and people already inside them)
+      const ofOpts = [{ id: '', name: 'No one (main person)' }, ...fam.filter((p) => p.id !== s.editFamId && p.of !== s.editFamId).map((p) => ({ id: p.id, name: p.name }))]
+        .map((o) => ({ ...o, on: (ff.of || '') === o.id, ...chipStyle((ff.of || '') === o.id), pick: () => set({ famForm: { ...ff, of: o.id } }) }));
+      const fpKids = fp ? kidsOf(fp.id) : [];
 
       // ---------- home ----------
       const activeMeds = [];
@@ -393,6 +406,9 @@ class Component extends DCLogic {
         fpHasPhone: !!(fp && fp.phone), fpHasEmail: !!(fp && fp.email), fpHasPlace: !!(fp && fp.place), fpHasNotes: !!(fp && fp.notes),
         fpBirthday: fp && fp.birthday ? longDate(fp.birthday).replace(', 1900', '') : 'Not set',
         fpNotifyOn: !!(fp && fp.notify), fpKnob: fp && fp.notify ? '28px' : '4px',
+        fpKids, fpHasKids: fpKids.length > 0, fpKidsTitle: fp ? 'Family of ' + fp.name : '',
+        addToFp: () => fp && set({ tab: 'famForm', editFamId: null, famForm: { ...blankFam, of: fp.id }, famError: null }),
+        ofOpts, famOfName: (ff.of && fam.find((p) => p.id === ff.of)) ? fam.find((p) => p.id === ff.of).name : '',
         toggleFpNotify: () => fp && set({ family: fam.map((p) => p.id === fp.id ? { ...p, notify: !p.notify } : p) }),
         editFam: () => fp && set({ tab: 'famForm', editFamId: fp.id, famForm: { ...fp }, famError: null }),
         backToFam: () => set({ tab: 'family' }),
