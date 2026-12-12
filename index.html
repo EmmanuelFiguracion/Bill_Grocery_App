@@ -92,9 +92,9 @@ x-frag{display:contents}
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">Medical Records</h2>
 <button onClick="{{openAddRec}}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: #1e3a8a; color: #fff; font: 600 14px Inter, sans-serif; flex-shrink: 0">+ Add</button>
 </div>
-<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<div style="display: flex; gap: 6px; flex-wrap: nowrap">
 <sc-for list="{{medChips}}" as="c" hint-placeholder-count="4">
-<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif">{{c.name}}</button>
+<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 8px; border-radius: 18px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif; white-space: nowrap">{{c.name}}</button>
 </sc-for>
 </div>
 </div>
