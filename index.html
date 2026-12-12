@@ -256,6 +256,37 @@ x-frag{display:contents}
 <sc-if value="{{noFam}}" hint-placeholder-val="{{ false }}">
 <p style="margin: 12px 4px; font-size: 14px; color: #4b5563">No one here yet. Tap + Add to add family members and their birthdays.</p>
 </sc-if>
+<sc-if value="{{famPersonView}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{famTop.open}}" style="width: 100%; text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-family: Inter, sans-serif; color: #111827">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{famTop.name}}</span><span style="font-size: 12px; font-weight: 700; color: #9d174d">{{famTop.relLabel}}</span></span>
+<span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="color: #374151">{{famTop.bdayLabel}}</span><span style="color: {{famTop.whenColor}}; font-weight: 700">{{famTop.whenLabel}}</span></span>
+<span style="font-size: 12px; color: #4b5563">{{famTop.contact}}</span>
+<span style="font-size: 11px; font-weight: 600; color: {{famTop.bellColor}}">{{famTop.bell}}</span>
+</button>
+<sc-if value="{{hasSubChips}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap; padding-top: 2px">
+<sc-for list="{{subChips}}" as="c" hint-placeholder-count="3">
+<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 32px; padding: 0 10px; border-radius: 16px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 12px Inter, sans-serif; white-space: nowrap">{{c.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-for list="{{famGroups}}" as="g" hint-placeholder-count="2">
+<h3 style="margin: 6px 4px 0; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #9d174d">{{g.title}}</h3>
+<sc-for list="{{g.people}}" as="k" hint-placeholder-count="2">
+<button onClick="{{k.open}}" style="width: 100%; text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-family: Inter, sans-serif; color: #111827">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{k.name}}</span><span style="font-size: 12px; font-weight: 700; color: #9d174d">{{k.relLabel}}</span></span>
+<span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="color: #374151">{{k.bdayLabel}}</span><span style="color: {{k.whenColor}}; font-weight: 700">{{k.whenLabel}}</span></span>
+<span style="font-size: 12px; color: #4b5563">{{k.contact}}</span>
+<span style="font-size: 11px; font-weight: 600; color: {{k.bellColor}}">{{k.bell}}</span>
+</button>
+</sc-for>
+</sc-for>
+<sc-if value="{{noTopKids}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 4px; font-size: 13px; color: #4b5563">No one added under {{famTop.name}} yet.</p>
+</sc-if>
+<button onClick="{{addToTop}}" style="height: 44px; border-radius: 12px; border: 2px dashed #f9a8d4; background: transparent; color: #9d174d; font: 700 14px Inter, sans-serif">+ Add to {{famTop.name}}</button>
+</sc-if>
+<sc-if value="{{famAllView}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{famList}}" as="p" hint-placeholder-count="4">
 <div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; overflow: hidden">
 <button onClick="{{p.open}}" style="width: 100%; text-align: left; background: #fff; border: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-family: Inter, sans-serif; color: #111827">
@@ -277,6 +308,7 @@ x-frag{display:contents}
 </sc-if>
 </div>
 </sc-for>
+</sc-if>
 </div>
 </sc-if>
 

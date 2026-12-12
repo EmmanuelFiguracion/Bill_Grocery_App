@@ -332,15 +332,23 @@ class Component extends DCLogic {
         .sort((a, b) => ['Wife', 'Husband', 'Son', 'Daughter'].indexOf(a.relation) - ['Wife', 'Husband', 'Son', 'Daughter'].indexOf(b.relation)) : [];
       const chipPeople = meCard ? [meCard, ...household, ...tops.filter((p) => p !== meCard)] : tops;
       const famChips = [{ id: 'All', name: 'All' }, ...chipPeople.map((p) => ({ id: p.id, name: p.name }))]
-        .map((c) => ({ ...c, on: c.id === famRel, ...chipStyle(c.id === famRel), pick: () => set({ famRel: c.id }) }));
+        .map((c) => ({ ...c, on: c.id === famRel, ...chipStyle(c.id === famRel), pick: () => set({ famRel: c.id, famSub: 'All' }) }));
       const famList = famRel === 'All'
         ? famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids)
-        : (() => {
-            const top = famCards.find((p) => p.id === famRel);
-            if (!top) return famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids);
-            const flat = (p) => ({ ...p, kids: [], hasKids: false, kidsTitle: '', addKid: () => {} });
-            return [flat(top), ...kidsOf(top.id).map(flat)];
-          })();
+        : famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids);
+      // a person's own view: their card, then their people grouped by relation (Brothers, Sisters, Friends...)
+      const REL_ORDER = ['Wife', 'Husband', 'Son', 'Daughter', 'Father', 'Mother', 'Brother', 'Sister', 'In-law', 'Relative', 'Friend'];
+      const PLURAL = { Wife: 'Wife', Husband: 'Husband', Son: 'Sons', Daughter: 'Daughters', Father: 'Father', Mother: 'Mother', Brother: 'Brothers', Sister: 'Sisters', 'In-law': 'In-laws', Relative: 'Relatives', Friend: 'Friends' };
+      const famTop = famRel !== 'All' ? famCards.find((p) => p.id === famRel) : null;
+      const topKids = famTop ? kidsOf(famTop.id) : [];
+      const famSub = s.famSub || 'All';
+      const presentRels = REL_ORDER.filter((r) => topKids.some((k) => k.relation === r));
+      const subChips = famTop ? [{ id: 'All', name: 'All (' + topKids.length + ')' }, ...presentRels.map((r) => ({ id: r, name: PLURAL[r] + ' (' + topKids.filter((k) => k.relation === r).length + ')' }))]
+        .map((c) => ({ ...c, on: c.id === famSub, ...chipStyle(c.id === famSub), pick: () => set({ famSub: c.id }) })) : [];
+      const famGroups = presentRels.filter((r) => famSub === 'All' || famSub === r).map((r) => ({
+        title: PLURAL[r] + ' of ' + (famTop ? famTop.name : ''),
+        people: topKids.filter((k) => k.relation === r)
+      }));
       const upcoming = famCards.filter((p) => p.hasBday && p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 3);
       const alerts = famCards.filter((p) => p.notify && p.hasBday && p.days <= (LEAD[p.lead || 'day'] || 0))
         .sort((a, b) => a.days - b.days)
@@ -412,7 +420,10 @@ class Component extends DCLogic {
         deleteRec: () => set({ medRecords: records.filter((r) => r.id !== s.editRecId), tab: 'med', editRecId: null, medId: null }),
         cancelRec: () => set({ tab: s.editRecId ? 'medView' : 'med', editRecId: null }),
         // family
-        famChips, famList, noFam: famList.length === 0, upcoming, hasUpcoming: upcoming.length > 0,
+        famChips, famList, noFam: famList.length === 0,
+        famAllView: !famTop, famPersonView: !!famTop, famTop: famTop || {}, subChips, famGroups, hasSubChips: presentRels.length > 0,
+        noTopKids: !!famTop && topKids.length === 0,
+        addToTop: () => famTop && set({ tab: 'famForm', editFamId: null, famForm: { ...blankFam, of: famTop.id, relation: famSub !== 'All' ? famSub : 'Brother' }, famError: null }), upcoming, hasUpcoming: upcoming.length > 0,
         openAddFam: () => set({ tab: 'famForm', editFamId: null, famForm: { ...blankFam }, famError: null }),
         fp: fpCard || {}, fpTel: fp ? 'tel:' + telOf(fp.phone) : '', fpSms: fp ? 'sms:' + telOf(fp.phone) : '', fpMail: fp ? 'mailto:' + (fp.email || '') : '',
         fpHasPhone: !!(fp && fp.phone), fpHasEmail: !!(fp && fp.email), fpHasPlace: !!(fp && fp.place), fpHasNotes: !!(fp && fp.notes),
