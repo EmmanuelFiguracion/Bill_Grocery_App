@@ -105,7 +105,8 @@ x-frag{display:contents}
 <sc-for list="{{recCards}}" as="r" hint-placeholder-count="3">
 <button onClick="{{r.open}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-family: Inter, sans-serif; color: #111827">
 <span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{r.sickness}}</span><span style="font-size: 12px; font-weight: 700; color: #1e3a8a; white-space: nowrap">{{r.person}}</span></span>
-<span style="font-size: 13px; color: #4b5563">{{r.hospital}} · {{r.checkoutLabel}}</span>
+<span style="font-size: 13px; color: #4b5563">{{r.hospital}}</span>
+<span style="font-size: 12px; color: #4b5563">{{r.datesLabel}}</span>
 <span style="font-size: 12px; font-weight: 600; color: {{r.medsColor}}">{{r.medsLabel}}</span>
 </button>
 </sc-for>
@@ -124,6 +125,7 @@ x-frag{display:contents}
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{cur.sickness}}</h2>
 </div>
 <div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 4px 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Check-up date</span><span style="font-weight: 600; text-align: right">{{curCheckup}}</span></div>
 <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Check-out date</span><span style="font-weight: 600; text-align: right">{{curCheckout}}</span></div>
 <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Hospital</span><span style="font-weight: 600; text-align: right">{{cur.hospital}}</span></div>
 <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px"><span style="color: #4b5563">Attending physician</span><span style="font-weight: 600; text-align: right">{{cur.doctor}}</span></div>
@@ -164,6 +166,8 @@ x-frag{display:contents}
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Sickness / reason
 <input type="text" value="{{recForm.sickness}}" onInput="{{setRecSick}}" onChange="{{setRecSick}}" placeholder="e.g. Dengue, Pneumonia, Check-up" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Check-up date
+<input type="date" value="{{recForm.checkup}}" onInput="{{setRecUp}}" onChange="{{setRecUp}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Check-out date
 <input type="date" value="{{recForm.checkout}}" onInput="{{setRecOut}}" onChange="{{setRecOut}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Hospital / clinic

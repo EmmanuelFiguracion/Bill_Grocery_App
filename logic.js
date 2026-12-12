@@ -265,17 +265,18 @@ class Component extends DCLogic {
       const medPerson = s.medPerson || 'All';
       const medChips = ['All', ...PEOPLE].map((name) => ({ name, on: name === medPerson, ...chipStyle(name === medPerson), pick: () => set({ medPerson: name }) }));
       const recCards = records.filter((r) => medPerson === 'All' || r.person === medPerson)
-        .slice().sort((a, b) => (b.checkout || '').localeCompare(a.checkout || ''))
+        .slice().sort((a, b) => (b.checkout || b.checkup || '').localeCompare(a.checkout || a.checkup || ''))
         .map((r) => {
           const act = (r.meds || []).filter(medActive).length;
           return { ...r, checkoutLabel: r.checkout ? 'Checked out ' + longDate(r.checkout) : 'No check-out date',
+            datesLabel: [r.checkup ? 'Check-up ' + longDate(r.checkup) : '', r.checkout ? 'Check-out ' + longDate(r.checkout) : ''].filter(Boolean).join(' · ') || 'No dates yet',
             medsLabel: (r.meds || []).length + ((r.meds || []).length === 1 ? ' medicine' : ' medicines') + (act ? ' · ' + act + ' taking now' : ''),
             hasActive: act > 0, medsColor: act > 0 ? '#166534' : '#4b5563', open: () => set({ tab: 'medView', medId: r.id }) };
         });
       const cur = records.find((r) => r.id === s.medId) || null;
       const medViewMeds = cur ? (cur.meds || []).map((m) => ({ ...m, line: medLine(m), active: medActive(m), status: medActive(m) ? 'Taking now' : (parse(m.start) && dayDiff(parse(m.start), todayD) < 0 ? 'Starts later' : 'Finished'), statusColor: medActive(m) ? '#166534' : '#6b7280', statusBg: medActive(m) ? '#ecfdf5' : '#f3f4f6' })) : [];
       // record form
-      const blankRec = { person: medPerson === 'All' ? 'Emmanuel' : medPerson, sickness: '', checkout: '', hospital: '', doctor: '', diagnosis: '', meds: [] };
+      const blankRec = { person: medPerson === 'All' ? 'Emmanuel' : medPerson, sickness: '', checkup: '', checkout: '', hospital: '', doctor: '', diagnosis: '', meds: [] };
       const rf = s.recForm || blankRec;
       const setR = (k) => (e) => set({ recForm: { ...rf, [k]: e.target.value }, recError: null });
       const blankMed = { name: '', dose: '', perDay: '3', times: DEFAULT_TIMES[3].slice(), start: TODAY, days: '7', notes: '' };
@@ -356,12 +357,12 @@ class Component extends DCLogic {
         // medical list / view
         medChips, recCards, noRecs: recCards.length === 0,
         openAddRec: () => set({ tab: 'medForm', editRecId: null, recForm: { ...blankRec }, medDraft: null, recError: null, medError: null, showMedDraft: false }),
-        cur: cur || {}, curCheckout: cur ? (cur.checkout ? longDate(cur.checkout) : 'Not set') : '', medViewMeds, curHasMeds: medViewMeds.length > 0,
+        cur: cur || {}, curCheckup: cur ? (cur.checkup ? longDate(cur.checkup) : 'Not set') : '', curCheckout: cur ? (cur.checkout ? longDate(cur.checkout) : 'Not set') : '', medViewMeds, curHasMeds: medViewMeds.length > 0,
         editRec: () => cur && set({ tab: 'medForm', editRecId: cur.id, recForm: JSON.parse(JSON.stringify(cur)), medDraft: null, recError: null, showMedDraft: false }),
         backToMed: () => set({ tab: 'med' }),
         // record form
         recForm: rf, recTitle: s.editRecId ? 'Edit record' : 'New medical record', personOpts,
-        setRecSick: setR('sickness'), setRecOut: setR('checkout'), setRecHosp: setR('hospital'), setRecDoc: setR('doctor'), setRecDiag: setR('diagnosis'),
+        setRecSick: setR('sickness'), setRecUp: setR('checkup'), setRecOut: setR('checkout'), setRecHosp: setR('hospital'), setRecDoc: setR('doctor'), setRecDiag: setR('diagnosis'),
         formMeds, hasFormMeds: formMeds.length > 0,
         showMedDraft: !!s.showMedDraft, hideMedDraft: !s.showMedDraft,
         openMedDraft: () => set({ showMedDraft: true, medDraft: { ...blankMed, times: DEFAULT_TIMES[3].slice() }, medError: null }),
