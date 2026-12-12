@@ -353,7 +353,8 @@ class Component extends DCLogic {
         homeBillColor: overdue ? '#b42318' : '#4b5563',
         homeFamLine: nextB ? 'Next: ' + nextB.name + ' · ' + (nextB.days === 0 ? 'today' : whenText(nextB.days)) : fam.length + (fam.length === 1 ? ' person' : ' people') + ' · add birthdays',
         alerts, hasAlerts: alerts.length > 0,
-        medsNow: activeMeds, hasMedsNow: activeMeds.length > 0,
+        medsToday: activeMeds.filter((m) => medPerson === 'All' || m.who === medPerson),
+        hasMedsToday: activeMeds.some((m) => medPerson === 'All' || m.who === medPerson),
         // medical list / view
         medChips, recCards, noRecs: recCards.length === 0,
         openAddRec: () => set({ tab: 'medForm', editRecId: null, recForm: { ...blankRec }, medDraft: null, recError: null, medError: null, showMedDraft: false }),

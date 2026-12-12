@@ -72,14 +72,6 @@ x-frag{display:contents}
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 17px; font-weight: 700">Family &amp; Birthdays</span><span style="font-size: 13px; color: #4b5563">{{homeFamLine}}</span></span>
 <span aria-hidden="true" style="font-size: 22px; color: #9ca3af">›</span>
 </button>
-<sc-if value="{{hasMedsNow}}" hint-placeholder-val="{{ false }}">
-<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4b5563">Medicines to take today</span>
-<sc-for list="{{medsNow}}" as="m" hint-placeholder-count="2">
-<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; border-top: 1px solid #f1f3f7"><span><strong>{{m.name}}</strong> · {{m.who}}</span><span style="color: #4b5563; text-align: right">{{m.times}}</span></div>
-</sc-for>
-</div>
-</sc-if>
 </div>
 </div>
 </sc-if>
@@ -99,6 +91,14 @@ x-frag{display:contents}
 </div>
 </div>
 <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{hasMedsToday}}" hint-placeholder-val="{{ false }}">
+<div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #166534">Medicines to take today</span>
+<sc-for list="{{medsToday}}" as="m" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; border-top: 1px solid #d1fae5"><span><strong>{{m.name}}</strong> · {{m.who}}</span><span style="color: #374151; text-align: right">{{m.times}}</span></div>
+</sc-for>
+</div>
+</sc-if>
 <sc-if value="{{noRecs}}" hint-placeholder-val="{{ false }}">
 <p style="margin: 12px 4px; font-size: 14px; color: #4b5563">No records yet. Tap + Add after a check-up or hospital visit.</p>
 </sc-if>
