@@ -13,7 +13,7 @@ class Component extends DCLogic {
     const mShort = MONTHS[mIdx].slice(0, 3);
     const today = mOff === 0 ? CD : (mOff > 0 ? 1 : 32);   // a later month starts fresh; an earlier one is over
     const set = (patch) => this.setState(patch);
-    const tab = s.tab || 'bills';
+    const tab = s.tab || 'home';
     const peso = (n) => '₱' + n.toLocaleString('en-US');
 
     // ---- bills ----
@@ -228,12 +228,193 @@ class Component extends DCLogic {
     const dNow = totalOf(mKey) - totalOf(pkNow);
     const big = trendBills.filter((b) => activeIn(b, mKey) && activeIn(b, pkNow)).map((b) => ({ b, d: amtOf(b.id, mKey) - amtOf(b.id, pkNow) })).sort((a, b) => b.d - a.d)[0];
 
-    const tabs = [['bills', 'Bills'], ['groceries', 'Groceries'], ['history', 'History']].map(([id, name]) => {
+    const tabs = [['home', 'Home'], ['bills', 'Bills'], ['groceries', 'Groceries'], ['history', 'History']].map(([id, name]) => {
       const cur = tab === id;
       return { name, current: cur ? 'page' : 'false', font: cur ? '700' : '500', color: cur ? '#1e3a8a' : '#4b5563', go: () => set({ tab: id }) };
     });
 
+    // ================= HOME, MEDICAL RECORDS, FAMILY & BIRTHDAYS =================
+    const extra = (() => {
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const isoOf = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      const todayD = new Date(CY, CM, CD);
+      const parse = (iso) => { const [y, m, d] = (iso || '').split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
+      const dayDiff = (a, b) => Math.round((b - a) / 86400000);
+      const longDate = (iso) => { const d = parse(iso); return d ? MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear() : ''; };
+      const t12 = (hm) => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return ((h % 12) || 12) + ':' + pad2(m) + (h < 12 ? ' AM' : ' PM'); };
+      const DEFAULT_TIMES = { 1: ['08:00'], 2: ['08:00', '20:00'], 3: ['06:00', '12:00', '18:00'], 4: ['06:00', '12:00', '18:00', '00:00'], 5: ['06:00', '10:00', '14:00', '18:00', '22:00'], 6: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'] };
+      const PEOPLE = ['Emmanuel', 'Mary Grace', 'Sean Grei'];
+      const chipStyle = (on) => ({ bg: on ? '#111827' : '#fff', fg: on ? '#fff' : '#111827', bd: on ? '#111827' : '#e2e6ef' });
+
+      // ---------- medical records ----------
+      const records = s.medRecords || [];
+      const medActive = (m) => {
+        const st = parse(m.start); if (!st) return false;
+        const days = Number(m.days) || 0; if (!days) return dayDiff(st, todayD) >= 0;
+        const k = dayDiff(st, todayD); return k >= 0 && k < days;
+      };
+      const medLine = (m) => {
+        const n = (m.times || []).length;
+        const times = (m.times || []).map(t12).join(', ');
+        const st = parse(m.start), days = Number(m.days) || 0;
+        let span = '';
+        if (st && days) { const end = new Date(st); end.setDate(end.getDate() + days - 1); span = ' · for ' + days + (days === 1 ? ' day' : ' days') + ' (' + longDate(m.start) + ' – ' + longDate(isoOf(end)) + ')'; }
+        else if (st) span = ' · from ' + longDate(m.start) + ', ongoing';
+        return (n ? n + (n === 1 ? '× a day' : '× a day') + ' · ' + times : 'As needed') + span;
+      };
+      const medPerson = s.medPerson || 'All';
+      const medChips = ['All', ...PEOPLE].map((name) => ({ name, on: name === medPerson, ...chipStyle(name === medPerson), pick: () => set({ medPerson: name }) }));
+      const recCards = records.filter((r) => medPerson === 'All' || r.person === medPerson)
+        .slice().sort((a, b) => (b.checkout || '').localeCompare(a.checkout || ''))
+        .map((r) => {
+          const act = (r.meds || []).filter(medActive).length;
+          return { ...r, checkoutLabel: r.checkout ? 'Checked out ' + longDate(r.checkout) : 'No check-out date',
+            medsLabel: (r.meds || []).length + ((r.meds || []).length === 1 ? ' medicine' : ' medicines') + (act ? ' · ' + act + ' taking now' : ''),
+            hasActive: act > 0, medsColor: act > 0 ? '#166534' : '#4b5563', open: () => set({ tab: 'medView', medId: r.id }) };
+        });
+      const cur = records.find((r) => r.id === s.medId) || null;
+      const medViewMeds = cur ? (cur.meds || []).map((m) => ({ ...m, line: medLine(m), active: medActive(m), status: medActive(m) ? 'Taking now' : (parse(m.start) && dayDiff(parse(m.start), todayD) < 0 ? 'Starts later' : 'Finished'), statusColor: medActive(m) ? '#166534' : '#6b7280', statusBg: medActive(m) ? '#ecfdf5' : '#f3f4f6' })) : [];
+      // record form
+      const blankRec = { person: medPerson === 'All' ? 'Emmanuel' : medPerson, sickness: '', checkout: '', hospital: '', doctor: '', diagnosis: '', meds: [] };
+      const rf = s.recForm || blankRec;
+      const setR = (k) => (e) => set({ recForm: { ...rf, [k]: e.target.value }, recError: null });
+      const blankMed = { name: '', dose: '', perDay: '3', times: DEFAULT_TIMES[3].slice(), start: TODAY, days: '7', notes: '' };
+      const md = s.medDraft || blankMed;
+      const setM = (k) => (e) => {
+        const v = e.target.value;
+        if (k === 'perDay') { const n = Math.max(0, Math.min(6, Number(v) || 0)); set({ medDraft: { ...md, perDay: v, times: n ? (DEFAULT_TIMES[n] || []).slice() : [] } }); return; }
+        set({ medDraft: { ...md, [k]: v }, medError: null });
+      };
+      const draftTimes = (md.times || []).map((t, i) => ({ label: 'Dose ' + (i + 1), value: t,
+        set: (e) => { const nt = (md.times || []).slice(); nt[i] = e.target.value; set({ medDraft: { ...md, times: nt } }); } }));
+      const formMeds = (rf.meds || []).map((m, i) => ({ ...m, line: medLine(m), remove: () => set({ recForm: { ...rf, meds: rf.meds.filter((_, j) => j !== i) } }) }));
+      const personOpts = PEOPLE.map((p) => ({ name: p, on: rf.person === p, ...chipStyle(rf.person === p), pick: () => set({ recForm: { ...rf, person: p } }) }));
+
+      // ---------- family & birthdays ----------
+      const fam = s.family || [];
+      const nextBday = (iso) => {
+        const b = parse(iso); if (!b) return null;
+        let n = new Date(CY, b.getMonth(), b.getDate());
+        if (dayDiff(todayD, n) < 0) n = new Date(CY + 1, b.getMonth(), b.getDate());
+        return { date: n, days: dayDiff(todayD, n), turns: n.getFullYear() - b.getFullYear() };
+      };
+      const LEAD = { day: 0, '1d': 1, '3d': 3, '7d': 7 };
+      const LEAD_LABEL = { day: 'On the day', '1d': '1 day before', '3d': '3 days before', '7d': '1 week before' };
+      const whenText = (d) => d === 0 ? 'today' : (d === 1 ? 'tomorrow' : 'in ' + d + ' days');
+      const famCards = fam.map((p) => {
+        const nb = nextBday(p.birthday);
+        return { ...p, hasBday: !!nb, noBday: !nb,
+          bdayLabel: nb ? MONTHS[nb.date.getMonth()] + ' ' + nb.date.getDate() + (p.birthday.slice(0, 4) !== '1900' ? ' · turns ' + nb.turns : '') : 'Birthday not set',
+          whenLabel: nb ? (nb.days === 0 ? 'Birthday today!' : whenText(nb.days)) : '',
+          whenColor: nb && nb.days <= 7 ? '#b42318' : '#4b5563',
+          days: nb ? nb.days : 9999,
+          contact: [p.phone, p.email].filter(Boolean).join(' · ') || 'No contact yet',
+          place: p.place || '',
+          hasPlace: !!p.place,
+          bell: p.notify ? 'Reminder: ' + LEAD_LABEL[p.lead || 'day'] : 'Reminder off',
+          bellColor: p.notify ? '#1e3a8a' : '#8a94a6',
+          open: () => set({ tab: 'famView', famId: p.id }) };
+      });
+      const famRel = s.famRel || 'All';
+      const RELS = ['Me', 'Wife', 'Husband', 'Son', 'Daughter', 'Father', 'Mother', 'Brother', 'Sister', 'In-law', 'Relative', 'Friend'];
+      const relGroups = ['All', ...RELS.filter((r) => fam.some((p) => p.relation === r))];
+      const famChips = relGroups.map((name) => ({ name, on: name === famRel, ...chipStyle(name === famRel), pick: () => set({ famRel: name }) }));
+      const famList = famCards.filter((p) => famRel === 'All' || p.relation === famRel).sort((a, b) => a.days - b.days);
+      const upcoming = famCards.filter((p) => p.hasBday && p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 3);
+      const alerts = famCards.filter((p) => p.notify && p.hasBday && p.days <= (LEAD[p.lead || 'day'] || 0))
+        .sort((a, b) => a.days - b.days)
+        .map((p) => ({ text: p.name + "'s birthday is " + whenText(p.days) + (p.birthday.slice(0, 4) !== '1900' ? ' (turns ' + nextBday(p.birthday).turns + ')' : ''), open: p.open }));
+      const fp = fam.find((p) => p.id === s.famId) || null;
+      const fpCard = fp ? famCards.find((p) => p.id === fp.id) : null;
+      const blankFam = { name: '', relation: 'Brother', birthday: '', phone: '', email: '', place: '', notify: true, lead: '1d', notes: '' };
+      const ff = s.famForm || blankFam;
+      const setF2 = (k) => (e) => set({ famForm: { ...ff, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }, famError: null });
+      const leadOpts = Object.keys(LEAD).map((k) => ({ name: LEAD_LABEL[k], on: (ff.lead || 'day') === k, ...chipStyle((ff.lead || 'day') === k), pick: () => set({ famForm: { ...ff, lead: k } }) }));
+      const telOf = (p) => (p || '').replace(/[^0-9+]/g, '');
+
+      // ---------- home ----------
+      const activeMeds = [];
+      records.forEach((r) => (r.meds || []).forEach((m) => { if (medActive(m)) activeMeds.push({ who: r.person, name: m.name, times: (m.times || []).map(t12).join(', ') }); }));
+      const unpaidCount = billData.filter((b) => b.id !== 'groc' && !paid[b.id]).length;
+      const overdue = billData.filter((b) => b.id !== 'groc' && !paid[b.id] && b.day < today).length;
+      const hour = NOW.getHours();
+      const nextB = famCards.filter((p) => p.hasBday).sort((a, b) => a.days - b.days)[0];
+
+      return {
+        onHome: tab === 'home', onMed: tab === 'med', onMedView: tab === 'medView' && !!cur, onMedForm: tab === 'medForm',
+        onFam: tab === 'family', onFamView: tab === 'famView' && !!fp, onFamForm: tab === 'famForm',
+        goHome: () => set({ tab: 'home' }),
+        openMed: () => set({ tab: 'med' }), openBills: () => set({ tab: 'bills' }), openFam: () => set({ tab: 'family' }),
+        greeting: (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
+        todayLabel: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][NOW.getDay()] + ', ' + MONTHS[CM] + ' ' + CD + ', ' + CY,
+        homeMedLine: records.length + (records.length === 1 ? ' record' : ' records') + ' · ' + (activeMeds.length ? activeMeds.length + (activeMeds.length === 1 ? ' medicine' : ' medicines') + ' to take now' : 'no medicines right now'),
+        homeBillLine: peso(Math.max(0, total - paidSum)) + ' still to pay · ' + unpaidCount + ' unpaid' + (overdue ? ', ' + overdue + ' overdue' : ''),
+        homeBillColor: overdue ? '#b42318' : '#4b5563',
+        homeFamLine: nextB ? 'Next: ' + nextB.name + ' · ' + (nextB.days === 0 ? 'today' : whenText(nextB.days)) : fam.length + (fam.length === 1 ? ' person' : ' people') + ' · add birthdays',
+        alerts, hasAlerts: alerts.length > 0,
+        medsNow: activeMeds, hasMedsNow: activeMeds.length > 0,
+        // medical list / view
+        medChips, recCards, noRecs: recCards.length === 0,
+        openAddRec: () => set({ tab: 'medForm', editRecId: null, recForm: { ...blankRec }, medDraft: null, recError: null, medError: null, showMedDraft: false }),
+        cur: cur || {}, curCheckout: cur ? (cur.checkout ? longDate(cur.checkout) : 'Not set') : '', medViewMeds, curHasMeds: medViewMeds.length > 0,
+        editRec: () => cur && set({ tab: 'medForm', editRecId: cur.id, recForm: JSON.parse(JSON.stringify(cur)), medDraft: null, recError: null, showMedDraft: false }),
+        backToMed: () => set({ tab: 'med' }),
+        // record form
+        recForm: rf, recTitle: s.editRecId ? 'Edit record' : 'New medical record', personOpts,
+        setRecSick: setR('sickness'), setRecOut: setR('checkout'), setRecHosp: setR('hospital'), setRecDoc: setR('doctor'), setRecDiag: setR('diagnosis'),
+        formMeds, hasFormMeds: formMeds.length > 0,
+        showMedDraft: !!s.showMedDraft, hideMedDraft: !s.showMedDraft,
+        openMedDraft: () => set({ showMedDraft: true, medDraft: { ...blankMed, times: DEFAULT_TIMES[3].slice() }, medError: null }),
+        cancelMedDraft: () => set({ showMedDraft: false, medDraft: null }),
+        medDraft: md, draftTimes, setMedName: setM('name'), setMedDose: setM('dose'), setMedPerDay: setM('perDay'), setMedStart: setM('start'), setMedDays: setM('days'), setMedNotes: setM('notes'),
+        draftPreview: medLine({ ...md, times: md.times || [] }),
+        medError: s.medError || '', hasMedError: !!s.medError,
+        saveMedDraft: () => {
+          if (!(md.name || '').trim()) { set({ medError: 'Type the medicine name.' }); return; }
+          set({ recForm: { ...rf, meds: [...(rf.meds || []), { ...md, name: md.name.trim(), times: (md.times || []).filter(Boolean) }] }, showMedDraft: false, medDraft: null });
+        },
+        recError: s.recError || '', hasRecError: !!s.recError,
+        saveRec: () => {
+          if (!(rf.sickness || '').trim()) { set({ recError: 'Type the sickness or reason for the visit.' }); return; }
+          const rec = { ...rf, sickness: rf.sickness.trim() };
+          if (s.editRecId) { set({ medRecords: records.map((r) => r.id === s.editRecId ? { ...rec, id: s.editRecId } : r), tab: 'medView', medId: s.editRecId, editRecId: null }); return; }
+          const id = 'r' + Date.now();
+          set({ medRecords: [...records, { ...rec, id }], tab: 'medView', medId: id });
+        },
+        isEditRec: !!s.editRecId,
+        deleteRec: () => set({ medRecords: records.filter((r) => r.id !== s.editRecId), tab: 'med', editRecId: null, medId: null }),
+        cancelRec: () => set({ tab: s.editRecId ? 'medView' : 'med', editRecId: null }),
+        // family
+        famChips, famList, noFam: famList.length === 0, upcoming, hasUpcoming: upcoming.length > 0,
+        openAddFam: () => set({ tab: 'famForm', editFamId: null, famForm: { ...blankFam }, famError: null }),
+        fp: fpCard || {}, fpTel: fp ? 'tel:' + telOf(fp.phone) : '', fpSms: fp ? 'sms:' + telOf(fp.phone) : '', fpMail: fp ? 'mailto:' + (fp.email || '') : '',
+        fpHasPhone: !!(fp && fp.phone), fpHasEmail: !!(fp && fp.email), fpHasPlace: !!(fp && fp.place), fpHasNotes: !!(fp && fp.notes),
+        fpBirthday: fp && fp.birthday ? longDate(fp.birthday).replace(', 1900', '') : 'Not set',
+        fpNotifyOn: !!(fp && fp.notify), fpKnob: fp && fp.notify ? '28px' : '4px',
+        toggleFpNotify: () => fp && set({ family: fam.map((p) => p.id === fp.id ? { ...p, notify: !p.notify } : p) }),
+        editFam: () => fp && set({ tab: 'famForm', editFamId: fp.id, famForm: { ...fp }, famError: null }),
+        backToFam: () => set({ tab: 'family' }),
+        famForm: ff, famTitle: s.editFamId ? 'Edit person' : 'Add family member',
+        relOpts: RELS.map((r) => ({ value: r, label: r })),
+        setFamName: setF2('name'), setFamRel: setF2('relation'), setFamBday: setF2('birthday'), setFamPhone: setF2('phone'), setFamEmail: setF2('email'), setFamPlace: setF2('place'), setFamNotes: setF2('notes'), setFamNotify: setF2('notify'),
+        leadOpts, famNotifyOn: !!ff.notify,
+        famError: s.famError || '', hasFamError: !!s.famError,
+        saveFam: () => {
+          if (!(ff.name || '').trim()) { set({ famError: 'Type the name.' }); return; }
+          const p = { ...ff, name: ff.name.trim() };
+          if (s.editFamId) { set({ family: fam.map((x) => x.id === s.editFamId ? { ...p, id: s.editFamId } : x), tab: 'famView', famId: s.editFamId, editFamId: null }); return; }
+          const id = 'f' + Date.now();
+          set({ family: [...fam, { ...p, id }], tab: 'famView', famId: id });
+        },
+        isEditFam: !!s.editFamId,
+        deleteFam: () => set({ family: fam.filter((p) => p.id !== s.editFamId), tab: 'family', editFamId: null, famId: null }),
+        cancelFam: () => set({ tab: s.editFamId ? 'famView' : 'family', editFamId: null })
+      };
+    })();
+
     return {
+      ...extra,
+      acctLine: 'Prototype preview', signOut: () => {},
       onAdd: tab === 'add',
       onAddBill: tab === 'addBill',
       onGsum: tab === 'gsum', openGsum: () => set({ tab: 'gsum' }),
@@ -370,7 +551,7 @@ class Component extends DCLogic {
       saveLabel: s.editId ? 'Save changes' : 'Save item',
       deleteItem: () => set({ items: itemData.filter((y) => y.id !== s.editId), picked: picked.filter((n) => n !== s.editId), tab: 'groceries', form: null, editId: null }),
       onBills: tab === 'bills', onGroceries: tab === 'groceries', onShop: tab === 'shop', onHistory: tab === 'history',
-      showNav: tab !== 'shop' && tab !== 'add' && tab !== 'addBill' && tab !== 'gsum', tabs,
+      showNav: ['bills', 'groceries', 'history'].includes(tab), tabs,
       bills, leftLabel: peso(total - paidSum), paidPct: Math.round(paidSum / total * 100) + '%',
       stats: [['paid', 'Paid'], ['week', 'Due this week'], ['over', 'Overdue']].map(([id, label]) => {
         const on = bf === id, warn = id === 'over';

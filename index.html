@@ -40,6 +40,307 @@ x-frag{display:contents}
 <template id="screens">
 <div class="app-root" style="box-sizing: border-box; background: #f7f8fb; overflow: hidden; display: flex; flex-direction: column; color: #111827">
 
+<!-- HOME (landing page) -->
+<sc-if value="{{onHome}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+<div style="background: #1e3a8a; color: #fff; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #c7d2fe">{{todayLabel}}</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">{{greeting}}!</h1>
+<span style="font-size: 14px; color: #e0e7ff">Our family's records, bills and birthdays in one place.</span>
+</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-top: -14px">
+<sc-if value="{{hasAlerts}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #9a3412">Reminders</span>
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="1">
+<button onClick="{{a.open}}" style="text-align: left; border: 0; background: none; padding: 4px 0; font: 600 14px Inter, sans-serif; color: #7c2d12; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>{{a.text}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button onClick="{{openMed}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px; font-family: Inter, sans-serif; color: #111827; box-shadow: 0 1px 2px rgba(0,0,0,.04)">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: #fee2e2; color: #b42318; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M12 9v7M8.5 12.5h7"></path><path d="M9 4V2.5h6V4"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 17px; font-weight: 700">Medical Records</span><span style="font-size: 13px; color: #4b5563">{{homeMedLine}}</span></span>
+<span aria-hidden="true" style="font-size: 22px; color: #9ca3af">›</span>
+</button>
+<button onClick="{{openBills}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px; font-family: Inter, sans-serif; color: #111827; box-shadow: 0 1px 2px rgba(0,0,0,.04)">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: #dbeafe; color: #1e3a8a; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M9 7h6M9 11h6M9 15h4"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 17px; font-weight: 700">Bills &amp; Groceries</span><span style="font-size: 13px; color: {{homeBillColor}}">{{homeBillLine}}</span></span>
+<span aria-hidden="true" style="font-size: 22px; color: #9ca3af">›</span>
+</button>
+<button onClick="{{openFam}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px; font-family: Inter, sans-serif; color: #111827; box-shadow: 0 1px 2px rgba(0,0,0,.04)">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: #fce7f3; color: #9d174d; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-8h16v8"></path><path d="M2 21h20"></path><path d="M4 16c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0"></path><path d="M12 13V9"></path><path d="M12 6.5c.8-.7 1-1.6.5-2.5-.6.6-1.6 1.2-1 2.5"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 17px; font-weight: 700">Family &amp; Birthdays</span><span style="font-size: 13px; color: #4b5563">{{homeFamLine}}</span></span>
+<span aria-hidden="true" style="font-size: 22px; color: #9ca3af">›</span>
+</button>
+<sc-if value="{{hasMedsNow}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4b5563">Medicines to take today</span>
+<sc-for list="{{medsNow}}" as="m" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; border-top: 1px solid #f1f3f7"><span><strong>{{m.name}}</strong> · {{m.who}}</span><span style="color: #4b5563; text-align: right">{{m.times}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- MEDICAL RECORDS: list -->
+<sc-if value="{{onMed}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{goHome}}" style="align-self: flex-start; height: 36px; padding: 0; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif">‹ Home</button>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">Medical Records</h2>
+<button onClick="{{openAddRec}}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: #1e3a8a; color: #fff; font: 600 14px Inter, sans-serif; flex-shrink: 0">+ Add</button>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{medChips}}" as="c" hint-placeholder-count="4">
+<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif">{{c.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{noRecs}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 12px 4px; font-size: 14px; color: #4b5563">No records yet. Tap + Add after a check-up or hospital visit.</p>
+</sc-if>
+<sc-for list="{{recCards}}" as="r" hint-placeholder-count="3">
+<button onClick="{{r.open}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-family: Inter, sans-serif; color: #111827">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{r.sickness}}</span><span style="font-size: 12px; font-weight: 700; color: #1e3a8a; white-space: nowrap">{{r.person}}</span></span>
+<span style="font-size: 13px; color: #4b5563">{{r.hospital}} · {{r.checkoutLabel}}</span>
+<span style="font-size: 12px; font-weight: 600; color: {{r.medsColor}}">{{r.medsLabel}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- MEDICAL RECORDS: one record -->
+<sc-if value="{{onMedView}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 16px 8px; display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{backToMed}}" style="height: 36px; padding: 0; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif">‹ Medical Records</button>
+<button onClick="{{editRec}}" style="height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #cfd5e2; background: #fff; color: #1e3a8a; font: 600 13px Inter, sans-serif">Edit</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 700; color: #1e3a8a">{{cur.person}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{cur.sickness}}</h2>
+</div>
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 4px 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Check-out date</span><span style="font-weight: 600; text-align: right">{{curCheckout}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Hospital</span><span style="font-weight: 600; text-align: right">{{cur.hospital}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px"><span style="color: #4b5563">Attending physician</span><span style="font-weight: 600; text-align: right">{{cur.doctor}}</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #4b5563">Diagnosis</h3>
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.5; white-space: pre-line">{{cur.diagnosis}}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #4b5563">Reseta (prescribed medicines)</h3>
+<sc-if value="{{curHasMeds}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{medViewMeds}}" as="m" hint-placeholder-count="2">
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">{{m.name}}</span><span style="padding: 3px 9px; border-radius: 9px; background: {{m.statusBg}}; color: {{m.statusColor}}; font-size: 11px; font-weight: 700; white-space: nowrap">{{m.status}}</span></span>
+<span style="font-size: 13px; color: #374151">{{m.dose}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #1e3a8a">{{m.line}}</span>
+<span style="font-size: 12px; color: #4b5563">{{m.notes}}</span>
+</div>
+</sc-for>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- MEDICAL RECORDS: add / edit form -->
+<sc-if value="{{onMedForm}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 22px 8px; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{cancelRec}}" style="align-self: flex-start; height: 36px; padding: 0; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif">‹ Cancel</button>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{recTitle}}</h2>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">For
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{personOpts}}" as="p" hint-placeholder-count="3">
+<button aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: {{p.bg}}; border: 1px solid {{p.bd}}; color: {{p.fg}}; font: 500 13px Inter, sans-serif">{{p.name}}</button>
+</sc-for>
+</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Sickness / reason
+<input type="text" value="{{recForm.sickness}}" onInput="{{setRecSick}}" onChange="{{setRecSick}}" placeholder="e.g. Dengue, Pneumonia, Check-up" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Check-out date
+<input type="date" value="{{recForm.checkout}}" onInput="{{setRecOut}}" onChange="{{setRecOut}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Hospital / clinic
+<input type="text" value="{{recForm.hospital}}" onInput="{{setRecHosp}}" onChange="{{setRecHosp}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Attending physician
+<input type="text" value="{{recForm.doctor}}" onInput="{{setRecDoc}}" onChange="{{setRecDoc}}" placeholder="Dr. " style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Diagnosis
+<textarea rows="3" value="{{recForm.diagnosis}}" onInput="{{setRecDiag}}" onChange="{{setRecDiag}}" style="border-radius: 12px; border: 1px solid #cfd5e2; padding: 10px 12px; font: 400 15px Inter, sans-serif; background: #fff; resize: vertical"></textarea></label>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600">Reseta (medicines)</span>
+<sc-for list="{{formMeds}}" as="m" hint-placeholder-count="1">
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{m.name}} <span style="font-weight: 400; color: #4b5563">{{m.dose}}</span></span><span style="font-size: 12px; color: #1e3a8a">{{m.line}}</span></span>
+<button aria-label="Remove {{m.name}}" onClick="{{m.remove}}" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #b42318; font: 600 12px Inter, sans-serif">Remove</button>
+</div>
+</sc-for>
+<sc-if value="{{hideMedDraft}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openMedDraft}}" style="height: 44px; border-radius: 12px; border: 2px dashed #b6c0d6; background: transparent; color: #1e3a8a; font: 700 14px Inter, sans-serif">+ Add medicine</button>
+</sc-if>
+<sc-if value="{{showMedDraft}}" hint-placeholder-val="{{ false }}">
+<div style="background: #f1f5ff; border: 1px solid #c7d2fe; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Medicine name
+<input type="text" value="{{medDraft.name}}" onInput="{{setMedName}}" onChange="{{setMedName}}" placeholder="e.g. Paracetamol" style="height: 42px; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Dose
+<input type="text" value="{{medDraft.dose}}" onInput="{{setMedDose}}" onChange="{{setMedDose}}" placeholder="e.g. 500 mg, 1 tablet" style="height: 42px; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Times a day
+<select value="{{medDraft.perDay}}" onChange="{{setMedPerDay}}" style="height: 42px; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 8px; font: 400 15px Inter, sans-serif; background: #fff"><option value="1">1× a day</option><option value="2">2× a day</option><option value="3">3× a day</option><option value="4">4× a day</option><option value="5">5× a day</option><option value="6">6× a day</option><option value="0">As needed</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">For how many days
+<input type="number" inputmode="numeric" min="0" value="{{medDraft.days}}" onInput="{{setMedDays}}" onChange="{{setMedDays}}" placeholder="0 = ongoing" style="height: 42px; min-width: 0; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Take at
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{draftTimes}}" as="t" hint-placeholder-count="3">
+<label style="display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 500; color: #4b5563">{{t.label}}
+<input type="time" value="{{t.value}}" onInput="{{t.set}}" onChange="{{t.set}}" style="height: 40px; min-width: 0; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 6px; font: 500 14px Inter, sans-serif; background: #fff"></label>
+</sc-for>
+</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Start date
+<input type="date" value="{{medDraft.start}}" onInput="{{setMedStart}}" onChange="{{setMedStart}}" style="height: 42px; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Notes (optional)
+<input type="text" value="{{medDraft.notes}}" onInput="{{setMedNotes}}" onChange="{{setMedNotes}}" placeholder="e.g. after meals" style="height: 42px; border-radius: 10px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<span style="font-size: 12px; font-weight: 600; color: #1e3a8a">{{draftPreview}}</span>
+<sc-if value="{{hasMedError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #b42318">{{medError}}</span></sc-if>
+<div style="display: flex; gap: 8px">
+<button onClick="{{cancelMedDraft}}" style="flex: 1; height: 40px; border-radius: 10px; border: 1px solid #cfd5e2; background: #fff; color: #111827; font: 600 13px Inter, sans-serif">Cancel</button>
+<button onClick="{{saveMedDraft}}" style="flex: 2; height: 40px; border-radius: 10px; border: 0; background: #1e3a8a; color: #fff; font: 700 13px Inter, sans-serif">Add to reseta</button>
+</div>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{hasRecError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #b42318">{{recError}}</p></sc-if>
+</div>
+<div style="padding: 10px 16px 16px; display: flex; gap: 10px">
+<sc-if value="{{isEditRec}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{deleteRec}}" style="flex: 1; height: 50px; border-radius: 14px; border: 1px solid #fecaca; background: #fef2f2; color: #b42318; font: 700 15px Inter, sans-serif">Delete</button>
+</sc-if>
+<button onClick="{{saveRec}}" style="flex: 2; height: 50px; border-radius: 14px; border: 0; background: #1e3a8a; color: #fff; font: 700 15px Inter, sans-serif">Save record</button>
+</div>
+</sc-if>
+
+<!-- FAMILY & BIRTHDAYS: list -->
+<sc-if value="{{onFam}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{goHome}}" style="align-self: flex-start; height: 36px; padding: 0; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif">‹ Home</button>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">Family &amp; Birthdays</h2>
+<button onClick="{{openAddFam}}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: #1e3a8a; color: #fff; font: 600 14px Inter, sans-serif; flex-shrink: 0">+ Add</button>
+</div>
+<sc-if value="{{hasUpcoming}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #9d174d">Coming up (next 30 days)</span>
+<sc-for list="{{upcoming}}" as="u" hint-placeholder-count="2">
+<button onClick="{{u.open}}" style="text-align: left; border: 0; background: none; padding: 3px 0; display: flex; justify-content: space-between; gap: 8px; font: 500 13px Inter, sans-serif; color: #111827"><span><strong>{{u.name}}</strong> · {{u.bdayLabel}}</span><span style="color: {{u.whenColor}}; font-weight: 700; white-space: nowrap">{{u.whenLabel}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{famChips}}" as="c" hint-placeholder-count="4">
+<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 34px; padding: 0 12px; border-radius: 17px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif">{{c.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{noFam}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 12px 4px; font-size: 14px; color: #4b5563">No one here yet. Tap + Add to add family members and their birthdays.</p>
+</sc-if>
+<sc-for list="{{famList}}" as="p" hint-placeholder-count="4">
+<button onClick="{{p.open}}" style="text-align: left; background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-family: Inter, sans-serif; color: #111827">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 700">{{p.name}}</span><span style="font-size: 12px; font-weight: 700; color: #9d174d">{{p.relation}}</span></span>
+<span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="color: #374151">{{p.bdayLabel}}</span><span style="color: {{p.whenColor}}; font-weight: 700">{{p.whenLabel}}</span></span>
+<span style="font-size: 12px; color: #4b5563">{{p.contact}}</span>
+<span style="font-size: 11px; font-weight: 600; color: {{p.bellColor}}">{{p.bell}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- FAMILY & BIRTHDAYS: one person -->
+<sc-if value="{{onFamView}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 16px 8px; display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{backToFam}}" style="height: 36px; padding: 0; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif">‹ Family &amp; Birthdays</button>
+<button onClick="{{editFam}}" style="height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #cfd5e2; background: #fff; color: #1e3a8a; font: 600 13px Inter, sans-serif">Edit</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 700; color: #9d174d">{{fp.relation}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{fp.name}}</h2>
+<span style="font-size: 14px; color: {{fp.whenColor}}; font-weight: 600">{{fp.bdayLabel}} · {{fp.whenLabel}}</span>
+</div>
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 4px 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Birthday</span><span style="font-weight: 600; text-align: right">{{fpBirthday}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Cellphone</span><span style="font-weight: 600; text-align: right">{{fp.phone}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f7; font-size: 14px"><span style="color: #4b5563">Email</span><span style="font-weight: 600; text-align: right; word-break: break-all">{{fp.email}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px"><span style="color: #4b5563">Lives in</span><span style="font-weight: 600; text-align: right">{{fp.place}}</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-if value="{{fpHasPhone}}" hint-placeholder-val="{{ true }}">
+<a href="{{fpTel}}" style="height: 48px; border-radius: 12px; background: #1e3a8a; color: #fff; font: 700 14px Inter, sans-serif; text-decoration: none; display: flex; align-items: center; justify-content: center">Call</a>
+<a href="{{fpSms}}" style="height: 48px; border-radius: 12px; background: #dbeafe; color: #1e3a8a; font: 700 14px Inter, sans-serif; text-decoration: none; display: flex; align-items: center; justify-content: center">Text</a>
+</sc-if>
+<sc-if value="{{fpHasEmail}}" hint-placeholder-val="{{ true }}">
+<a href="{{fpMail}}" style="height: 48px; border-radius: 12px; background: #fce7f3; color: #9d174d; font: 700 14px Inter, sans-serif; text-decoration: none; display: flex; align-items: center; justify-content: center">Email</a>
+</sc-if>
+</div>
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Birthday reminder</span><span style="font-size: 12px; color: #4b5563">{{fp.bell}}</span></span>
+<button role="switch" aria-checked="{{fpNotifyOn}}" aria-label="Birthday reminder" onClick="{{toggleFpNotify}}" style="width: 56px; height: 32px; border-radius: 16px; border: 0; background: {{fp.bellColor}}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 4px; left: {{fpKnob}}; width: 24px; height: 24px; border-radius: 12px; background: #fff"></span></button>
+</div>
+<sc-if value="{{fpHasNotes}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.5; white-space: pre-line">{{fp.notes}}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- FAMILY & BIRTHDAYS: add / edit form -->
+<sc-if value="{{onFamForm}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 22px 8px; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{cancelFam}}" style="align-self: flex-start; height: 36px; padding: 0; border: 0; background: none; color: #1e3a8a; font: 600 14px Inter, sans-serif">‹ Cancel</button>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{famTitle}}</h2>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 12px; display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Name
+<input type="text" value="{{famForm.name}}" onInput="{{setFamName}}" onChange="{{setFamName}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Relation
+<select value="{{famForm.relation}}" onChange="{{setFamRel}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 10px; font: 400 15px Inter, sans-serif; background: #fff"><option value="Me">Me</option><option value="Wife">Wife</option><option value="Husband">Husband</option><option value="Son">Son</option><option value="Daughter">Daughter</option><option value="Father">Father</option><option value="Mother">Mother</option><option value="Brother">Brother</option><option value="Sister">Sister</option><option value="In-law">In-law</option><option value="Relative">Relative</option><option value="Friend">Friend</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Birthday
+<input type="date" value="{{famForm.birthday}}" onInput="{{setFamBday}}" onChange="{{setFamBday}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Cellphone
+<input type="tel" value="{{famForm.phone}}" onInput="{{setFamPhone}}" onChange="{{setFamPhone}}" placeholder="09xx xxx xxxx" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Email
+<input type="email" value="{{famForm.email}}" onInput="{{setFamEmail}}" onChange="{{setFamEmail}}" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Place of living
+<input type="text" value="{{famForm.place}}" onInput="{{setFamPlace}}" onChange="{{setFamPlace}}" placeholder="e.g. Binangonan, Rizal" style="height: 44px; border-radius: 12px; border: 1px solid #cfd5e2; padding: 0 12px; font: 400 15px Inter, sans-serif; background: #fff"></label>
+<div style="background: #fff; border: 1px solid #e2e6ef; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; cursor: pointer"><input type="checkbox" checked="{{famNotifyOn}}" onChange="{{setFamNotify}}" style="width: 22px; height: 22px; margin: 0; accent-color: #1e3a8a">Remind us about this birthday</label>
+<sc-if value="{{famNotifyOn}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{leadOpts}}" as="l" hint-placeholder-count="4">
+<button aria-pressed="{{l.on}}" onClick="{{l.pick}}" style="height: 34px; padding: 0 12px; border-radius: 17px; background: {{l.bg}}; border: 1px solid {{l.bd}}; color: {{l.fg}}; font: 500 12px Inter, sans-serif">{{l.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Notes (optional)
+<textarea rows="2" value="{{famForm.notes}}" onInput="{{setFamNotes}}" onChange="{{setFamNotes}}" placeholder="e.g. gift ideas, spouse's name" style="border-radius: 12px; border: 1px solid #cfd5e2; padding: 10px 12px; font: 400 15px Inter, sans-serif; background: #fff; resize: vertical"></textarea></label>
+<sc-if value="{{hasFamError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #b42318">{{famError}}</p></sc-if>
+</div>
+<div style="padding: 10px 16px 16px; display: flex; gap: 10px">
+<sc-if value="{{isEditFam}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{deleteFam}}" style="flex: 1; height: 50px; border-radius: 14px; border: 1px solid #fecaca; background: #fef2f2; color: #b42318; font: 700 15px Inter, sans-serif">Delete</button>
+</sc-if>
+<button onClick="{{saveFam}}" style="flex: 2; height: 50px; border-radius: 14px; border: 0; background: #1e3a8a; color: #fff; font: 700 15px Inter, sans-serif">Save</button>
+</div>
+</sc-if>
+
 <!-- BILLS -->
 <sc-if value="{{onBills}}" hint-placeholder-val="{{ true }}">
 <div style="background: #1e3a8a; color: #fff; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 8px">
