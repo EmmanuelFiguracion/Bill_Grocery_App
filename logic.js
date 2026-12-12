@@ -101,8 +101,9 @@ class Component extends DCLogic {
         btnColor: isPaid ? '#065f46' : '#fff',
         btnBorder: isPaid ? '1px solid #a7f3d0' : '0',
         toggle: () => {
+          if (isPaid) { set({ unpayId: b.id }); return; }   // already paid: ask first
           const next = { ...paid };
-          if (isPaid) delete next[b.id]; else next[b.id] = (mOff === 0 ? CD : 1);
+          next[b.id] = (mOff === 0 ? CD : 1);
           set({ paidAll: { ...paidAll, [mKey]: next } });
         }
       };
@@ -433,6 +434,23 @@ class Component extends DCLogic {
         });
       },
       history, paidLabel: peso(paidSum),
+      ...(() => {
+        const ub = s.unpayId ? billData.find((x) => x.id === s.unpayId) : null;
+        const on = !!(ub && paid[ub.id]);
+        return {
+          showUnpay: on,
+          unpayName: on ? ub.name : '',
+          unpayDate: on ? mShort + ' ' + paid[ub.id] : '',
+          unpayAmt: on ? peso(ub.amt) : '',
+          cancelUnpay: () => set({ unpayId: null }),
+          confirmUnpay: () => {
+            if (!on) { set({ unpayId: null }); return; }
+            const next = { ...paid };
+            delete next[ub.id];
+            set({ paidAll: { ...paidAll, [mKey]: next }, unpayId: null });
+          }
+        };
+      })(),
       shopMonthLabel: MONTHS[CM] + ' ' + CY,
       hBills: hView === 'bills', hGroc: hView === 'groc', hTrend: hView === 'trend',
       hTrendBg: hView === 'trend' ? '#fff' : 'transparent', showHTrend: () => set({ hView: 'trend' }),
