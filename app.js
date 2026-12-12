@@ -109,7 +109,7 @@ function kids(n, scope) {
 
 // Data that belongs to the household (shared by both phones). Everything else
 // (which tab is open, list/grid view, the month you are looking at...) stays on this phone.
-const SHARED = ['items', 'trips', 'paidAll', 'amounts', 'customBills', 'billEdits', 'shopList', 'shopVals', 'got', 'picked'];
+const SHARED = ['items', 'trips', 'paidAll', 'amounts', 'customBills', 'billEdits', 'shopList', 'shopVals', 'got', 'picked', 'medRecords', 'family'];
 const WITH_PHOTOS = ['items', 'shopList'];   // lists whose entries can carry a photo (img)
 
 const cfg = (window.APP_CONFIG || {}).firebase || {};

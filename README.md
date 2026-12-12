@@ -1,11 +1,15 @@
-# Bills & Groceries
+# Bills & Groceries (family home app)
 
-Household bills and grocery tracker for two people sharing one household. It is the approved
-prototype ("B · Working prototype"), with the same screens and logic, running as a real web app:
+Family home app for two people sharing one household. It opens on a **Home** page with three sections:
 
-- **Bills:** monthly bills, mark as paid, edit name/category/amount/due day, add bills, month slider, grocery budget bar.
-- **Groceries:** month lists, grid/list view, photos, expiry colours, copy to shopping list, fill in price/qty/expiry while shopping, monthly summary.
-- **History:** this month, bill trends per month, grocery spending per month.
+- **Medical Records:** records for Emmanuel, Mary Grace and Sean Grei: sickness, check-up and check-out dates,
+  hospital, attending physician, diagnosis and the reseta (each medicine with dose, times a day, dose times,
+  start date and number of days). Today's medicines are listed at the top.
+- **Bills & Groceries:** monthly bills (mark paid with undo confirmation, edit, add, month slider, grocery budget bar),
+  groceries (month lists, grid/list, photos, expiry colours, copy to shopping list, fill in price/qty/expiry while
+  shopping, monthly summary) and history (bill trends, grocery spending per month).
+- **Family & Birthdays:** people with relation, birthday, cellphone, email and place; people can sit inside another
+  person (e.g. Brother of Emmanuel) and are grouped by relation; upcoming birthdays; per-person reminders shown on Home.
 
 Data is saved in **Firebase** (Authentication + Firestore) and shared live between both phones. Each person signs in with their own
 email and password and stays signed in on that phone.
