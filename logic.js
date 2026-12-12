@@ -325,14 +325,19 @@ class Component extends DCLogic {
       const famRel = s.famRel || 'All';
       const RELS = ['Me', 'Wife', 'Husband', 'Son', 'Daughter', 'Father', 'Mother', 'Brother', 'Sister', 'In-law', 'Relative', 'Friend'];
       // filters: All, then one per main person ("Me" for yourself); each shows that person and everyone related to them
+      // one filter per household member (you, your wife/husband and children) plus any other main person, by name
       const tops = famCards.filter((p) => !p.of || !fam.some((x) => x.id === p.of)).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me'));
-      const famChips = [{ id: 'All', name: 'All' }, ...tops.map((p) => ({ id: p.id, name: p.relation === 'Me' ? 'Me' : p.name }))]
+      const meCard = tops.find((p) => p.relation === 'Me');
+      const household = meCard ? kidsOf(meCard.id).filter((k) => ['Wife', 'Husband', 'Son', 'Daughter'].includes(k.relation))
+        .sort((a, b) => ['Wife', 'Husband', 'Son', 'Daughter'].indexOf(a.relation) - ['Wife', 'Husband', 'Son', 'Daughter'].indexOf(b.relation)) : [];
+      const chipPeople = meCard ? [meCard, ...household, ...tops.filter((p) => p !== meCard)] : tops;
+      const famChips = [{ id: 'All', name: 'All' }, ...chipPeople.map((p) => ({ id: p.id, name: p.name }))]
         .map((c) => ({ ...c, on: c.id === famRel, ...chipStyle(c.id === famRel), pick: () => set({ famRel: c.id }) }));
       const famList = famRel === 'All'
         ? famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids)
         : (() => {
             const top = famCards.find((p) => p.id === famRel);
-            if (!top) return famCards.filter(isTop).map(withKids);
+            if (!top) return famCards.filter(isTop).sort((a, b) => (b.relation === 'Me') - (a.relation === 'Me') || a.days - b.days).map(withKids);
             const flat = (p) => ({ ...p, kids: [], hasKids: false, kidsTitle: '', addKid: () => {} });
             return [flat(top), ...kidsOf(top.id).map(flat)];
           })();

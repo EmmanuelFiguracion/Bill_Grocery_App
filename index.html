@@ -246,9 +246,9 @@ x-frag{display:contents}
 </sc-for>
 </div>
 </sc-if>
-<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<div style="display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto">
 <sc-for list="{{famChips}}" as="c" hint-placeholder-count="4">
-<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 34px; padding: 0 12px; border-radius: 17px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif">{{c.name}}</button>
+<button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="flex: 1 0 auto; height: 36px; padding: 0 10px; border-radius: 18px; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif; white-space: nowrap">{{c.name}}</button>
 </sc-for>
 </div>
 </div>
